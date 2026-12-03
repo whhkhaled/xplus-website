@@ -25,11 +25,10 @@ const wire=root=>{root.querySelectorAll('.gw').forEach(w=>{const g=w.querySelect
  if(n<2)w.querySelectorAll('.ga,.dts').forEach(x=>x.remove());});};
 const OURS=[
  {s:'bugatti-residences',href:'bugatti-residences.html',n:'Bugatti Residences by Binghatti',l:'Business Bay, Dubai',t:['Apartments','Penthouses'],p:'On request',d:'Binghatti',h:'',b:[],i:['img/bugatti.jpg','img/bug-2.jpg','img/bug-4.jpg','img/bug-3.jpg']},
- {s:'x-vision-iconic',href:'index.html#latest-projects',n:'Vision Iconic Tower',l:'Meydan, Dubai',t:['Apartments','Duplexes'],p:'On request',d:'Binghatti',h:'Q3 2028',b:[],i:['img/mbp-towers-night.jpg','img/mb-2.jpg','img/mb-4.jpg']},
- {s:'x-aquarise',href:'index.html#latest-projects',n:'Binghatti Aquarise',l:'Business Bay, Dubai',t:['Apartments'],p:'On request',d:'Binghatti',h:'',b:[],i:['img/aquarise-pool.jpg','img/aq-3.jpg','img/aq-4.jpg']},
- {s:'x-skyrise',href:'index.html#latest-projects',n:'Binghatti Skyrise',l:'Business Bay, Dubai',t:['Apartments'],p:'On request',d:'Binghatti',h:'',b:[],i:['img/skyrise.jpg','img/skyrise-street.jpg']},
  {s:'x-binghatti-city',href:'index.html#latest-projects',n:'Binghatti City, Meydan',l:'Meydan, Dubai',t:['Apartments'],p:'On request',d:'Binghatti',h:'',b:[],i:['img/mbp-iconic.jpg','img/mbp-park.jpg','img/mbp-aerial.jpg']}];
-let LP=null;const loadList=()=>LP||(LP=fetch('data/list.json').then(r=>r.json()).then(a=>{a.forEach(x=>{if(x.c!=null)SC[x.s]=x.c});return OURS.concat(a.filter(x=>!/bugatti residences/i.test(x.n)))}));
+const BG=x=>/binghatti/i.test((x.d||'')+' '+(x.n||''));
+const NOP=t=>String(t||'').split(/(?<=[.!?])\s+/).filter(z=>!/AED\s?[\d.,]+|[\d.,]+\s?(million|mln|bn)\b|\b\d+(\.\d+)?\s?[mk]\b(?!\w)|launch price|price per/i.test(z)).join(' ');
+let LP=null;const loadList=()=>LP||(LP=fetch('data/list.json').then(r=>r.json()).then(a=>{a.forEach(x=>{if(x.c!=null)SC[x.s]=x.c;if(BG(x))x.p='On request'});return OURS.concat(a.filter(x=>!/bugatti residences/i.test(x.n)))}));
 
 {const PER=30;let ALL=[],F=[],page=1,mode='list',map=null;
 const $=id=>document.getElementById(id);const plg=$('plg');

@@ -25,18 +25,17 @@ const wire=root=>{root.querySelectorAll('.gw').forEach(w=>{const g=w.querySelect
  if(n<2)w.querySelectorAll('.ga,.dts').forEach(x=>x.remove());});};
 const OURS=[
  {s:'bugatti-residences',href:'bugatti-residences.html',n:'Bugatti Residences by Binghatti',l:'Business Bay, Dubai',t:['Apartments','Penthouses'],p:'On request',d:'Binghatti',h:'',b:[],i:['img/bugatti.jpg','img/bug-2.jpg','img/bug-4.jpg','img/bug-3.jpg']},
- {s:'x-vision-iconic',href:'index.html#latest-projects',n:'Vision Iconic Tower',l:'Meydan, Dubai',t:['Apartments','Duplexes'],p:'On request',d:'Binghatti',h:'Q3 2028',b:[],i:['img/mbp-towers-night.jpg','img/mb-2.jpg','img/mb-4.jpg']},
- {s:'x-aquarise',href:'index.html#latest-projects',n:'Binghatti Aquarise',l:'Business Bay, Dubai',t:['Apartments'],p:'On request',d:'Binghatti',h:'',b:[],i:['img/aquarise-pool.jpg','img/aq-3.jpg','img/aq-4.jpg']},
- {s:'x-skyrise',href:'index.html#latest-projects',n:'Binghatti Skyrise',l:'Business Bay, Dubai',t:['Apartments'],p:'On request',d:'Binghatti',h:'',b:[],i:['img/skyrise.jpg','img/skyrise-street.jpg']},
  {s:'x-binghatti-city',href:'index.html#latest-projects',n:'Binghatti City, Meydan',l:'Meydan, Dubai',t:['Apartments'],p:'On request',d:'Binghatti',h:'',b:[],i:['img/mbp-iconic.jpg','img/mbp-park.jpg','img/mbp-aerial.jpg']}];
-let LP=null;const loadList=()=>LP||(LP=fetch('data/list.json').then(r=>r.json()).then(a=>{a.forEach(x=>{if(x.c!=null)SC[x.s]=x.c});return OURS.concat(a.filter(x=>!/bugatti residences/i.test(x.n)))}));
+const BG=x=>/binghatti/i.test((x.d||'')+' '+(x.n||''));
+const NOP=t=>String(t||'').split(/(?<=[.!?])\s+/).filter(z=>!/AED\s?[\d.,]+|[\d.,]+\s?(million|mln|bn)\b|\b\d+(\.\d+)?\s?[mk]\b(?!\w)|launch price|price per/i.test(z)).join(' ');
+let LP=null;const loadList=()=>LP||(LP=fetch('data/list.json').then(r=>r.json()).then(a=>{a.forEach(x=>{if(x.c!=null)SC[x.s]=x.c;if(BG(x))x.p='On request'});return OURS.concat(a.filter(x=>!/bugatti residences/i.test(x.n)))}));
 
 {const $=id=>document.getElementById(id);const main=$('pj');
 const AMI={};
 const dl='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>';
 const ppic=['<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>','<path d="M4 21V9l8-6 8 6v12M9 21v-6h6v6"/>','<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3"/>'];
 const dots=n=>Array.from({length:n},(_,k)=>`<i${k?'':' class="on"'}></i>`).join('');
-const render=(x,D,LS)=>{const s=x.s;const hv=Object.fromEntries(D.hv||[]);const kv=D.kv||[];const loc=x.l||D.loc||'';const dev=x.d||'';const short=(D.crumbs||[]).slice(-1)[0]||x.n;
+const render=(x,D,LS)=>{if(BG(x)){D=JSON.parse(JSON.stringify(D));const pk=/price/i;D.hv=(D.hv||[]).map(([k,v])=>[k,pk.test(k)?'On request':v]);D.kv=(D.kv||[]).map(([k,v])=>[k,pk.test(k)?'On request':v]);(D.fp||[]).forEach(f=>f.s=(f.s||[]).map(([k,v])=>[k,pk.test(k)?'On request':v]));D.desc=NOP(D.desc);D.ovx=(D.ovx||[]).map(NOP).filter(Boolean);(D.kp||[]).forEach(k=>k.x=NOP(k.x));D.faq=(D.faq||[]).map(([q,a])=>[q,NOP(a)]).filter(([q,a])=>a&&!/price|cost/i.test(q));D.ftx=(D.ftx||[]).map(NOP);if(D.lo)D.lo.x=NOP(D.lo.x);if(D.pp)D.pp.x=NOP(D.pp.x);}const s=x.s;const hv=Object.fromEntries(D.hv||[]);const kv=D.kv||[];const loc=x.l||D.loc||'';const dev=x.d||'';const short=(D.crumbs||[]).slice(-1)[0]||x.n;
  document.title=`${D.h1||x.n} | X Plus Properties`;const md=document.querySelector('meta[name=description]');md&&md.setAttribute('content',(D.desc||'').slice(0,155));
  const gal=(D.gal&&D.gal.length?D.gal:x.i)||[];const PH=gal.filter(g=>!YT(g)).concat(x.i||[]);const fp=D.fp||[];const pp=D.pp;const kp=D.kp||[];const am=(D.am||[]).filter(a=>a[1]);const faq=D.faq||[];
  const same=LS.filter(y=>y.s!==s&&y.l===x.l).slice(0,3);const byDev=LS.filter(y=>y.s!==s&&y.d&&y.d===dev).slice(0,3);
