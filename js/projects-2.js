@@ -15,7 +15,7 @@ window.__imgErr=img=>{const s=img.dataset.s;if(s&&!COV[s]&&SC[s]!=null&&!CL[SC[s
 const IMG=(p,s,alt,lazy)=>`<img ${lazy==='d'?'data-src':'src'}="${E(R(p))}" data-s="${E(s)}" alt="${E(alt)}" referrerpolicy="no-referrer" decoding="async"${lazy?' loading="lazy"':''}>`;
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&!t.closest('.lbx')){if(t.dataset.s!=null)__imgErr(t);else if(t.closest('.am'))t.style.visibility='hidden';}},true);
 const U=x=>x.href||(x.u?x.u+'/':'project.html#'+x.s);
-const PR=p=>{p=(p||'').trim();if(!p)return 'On request';if(/request/i.test(p))return 'On request';return p.replace(/^From\s*/i,'From AED ').replace(/AED\s*AED/,'AED')};
+const PR=p=>{p=(p||'').trim();if(!p)return 'On request';if(/request/i.test(p))return 'On request';if(/\$|USD|EUR|GBP/.test(p))return p;return p.replace(/^From\s*/i,'From AED ').replace(/AED\s*AED/,'AED')};
 const card=x=>{const im=(x.i&&x.i.length?x.i:['']).slice(0,5);const d=im.map((_,k)=>`<span${k?'':' class="on"'}></span>`).join('');
  return `<a class="pc" href="${E(U(x))}"><div class="ph gw">${x.b&&x.b.length?`<span class="badge">${E(x.b[0])}</span>`:''}<div class="gal">${im.map((p,k)=>IMG(p,x.s,x.n,k>0?'d':false)).join('')}</div><div class="dts">${d}</div><span class="ga p" aria-label="Previous photo"></span><span class="ga n" aria-label="Next photo"></span></div><div class="in"><h3>${E(x.n)}</h3><span class="loc">${E(x.l)}</span><div class="tags">${(x.t||[]).map(t=>`<span class="pill">${E(t)}</span>`).join('')}</div><span class="fr">${E(PR(x.p))}</span></div><div class="ft">${x.d?`<span>${E(x.d)}</span>`:''}${x.h?`<span>${E(x.h)}</span>`:''}</div></a>`};
 const wire=root=>{root.querySelectorAll('.gw').forEach(w=>{const g=w.querySelector('.gal'),d=[...w.querySelectorAll('.dts span')],n=d.length;let k=0;
@@ -39,8 +39,8 @@ const prOk=(x,ps)=>{if(!ps.length)return true;const v=num(x.p);if(v==null)return
 const run=(keep)=>{const q=$('q').value.trim().toLowerCase();const ty=sel('Property type'),bd=sel('Bedrooms'),pr=sel('Price'),ho=sel('Handover'),so=$('tg').classList.contains('on');
  const pf=pn($('pf').value),pt=pn($('pt').value),dvv=$('dvs').value;
  F=ALL.filter(x=>(!dvv||x.d===dvv)&&((!pf&&!pt)||(()=>{const v=num(x.p);return v!=null&&(!pf||v>=pf)&&(!pt||v<=pt)})())&&(!q||(x.n+' '+x.l+' '+(x.d||'')).toLowerCase().includes(q))&&(!ty.length||ty.some(t=>(x.t||[]).includes(t)))&&bedOk(x,bd)&&prOk(x,pr)&&(!ho.length||ho.some(h=>h==='Completed'?/ready|completed/i.test(x.h||''):(x.h||'').includes(h)))&&(!so||(x.b&&x.b.length)));
- const s=$('so').value;const hv=x=>{const m=(x.h||'').match(/Q(\d)\s*(\d{4})/);return m?+m[2]*10+ +m[1]:(/ready/i.test(x.h||'')?0:99999)};
- if(s==='Price: low to high')F.sort((a,b)=>(num(a.p)??1e12)-(num(b.p)??1e12));else if(s==='Price: high to low')F.sort((a,b)=>(num(b.p)??-1)-(num(a.p)??-1));else if(s==='Delivery date: Earliest')F.sort((a,b)=>hv(a)-hv(b));else if(s==='Delivery date: Latest')F.sort((a,b)=>hv(b)%99999-hv(a)%99999);
+ const s=$('so').value;const hv=x=>{const m=(x.h||'').match(/(?:Q(\d)\s*)?(\d{4})/);return m?+m[2]*10+(+m[1]||4):(/ready|completed/i.test(x.h||'')?0:99999)};
+ if(s==='Price: low to high')F.sort((a,b)=>(num(a.p)??1e12)-(num(b.p)??1e12));else if(s==='Price: high to low')F.sort((a,b)=>(num(b.p)??-1)-(num(a.p)??-1));else if(s==='Delivery date: Earliest')F.sort((a,b)=>hv(a)-hv(b));else if(s==='Delivery date: Latest'){const z=x=>{const v=hv(x);return v===99999?-1:v};F.sort((a,b)=>z(b)-z(a));}
  $('cnt').textContent=F.length;$('dsc').textContent=F.length;syncChips();if(!keep)page=1;draw();if(mode==='map')drawMap();};
 const pnav=()=>{const n=Math.max(1,Math.ceil(F.length/PER));const b=new Set([1,n,page-1,page,page+1,page+2].filter(i=>i>=1&&i<=n));if(page<=3)[2,3,4,5].forEach(i=>i<=n&&b.add(i));const a=[...b].sort((x,y)=>x-y);let h=`<a class="tx" data-p="${Math.max(1,page-1)}">Previous</a>`;let prev=0;a.forEach(i=>{if(i-prev>1)h+='<span class="hide-m">…</span>';h+=i===page?`<span class="on">${i}</span>`:`<a data-p="${i}">${i}</a>`;prev=i});h+=`<a class="tx" data-p="${Math.min(n,page+1)}">Next</a>`;$('pnav').innerHTML=h};
 const draw=async()=>{const sl=F.slice((page-1)*PER,page*PER);plg.innerHTML=sl.length?sl.map(card).join(''):'<p class="empty">No projects match these filters.</p>';wire(plg);pnav();
@@ -48,7 +48,7 @@ const draw=async()=>{const sl=F.slice((page-1)*PER,page*PER);plg.innerHTML=sl.le
 const drawMap=()=>{if(!window.L){$('mapv').innerHTML='<p class="empty">Map is loading.</p>';return}
  if(!map){map=L.map('mapv',{zoomControl:true}).setView([25.15,55.25],10);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19}).addTo(map);map._lay=L.layerGroup().addTo(map);}
  map._lay.clearLayers();const pts=[];F.forEach(x=>{if(!x.ll)return;const m=L.marker(x.ll,{icon:L.divIcon({className:'',html:'<div class="mk"></div>',iconSize:[12,12]})}).bindPopup(`<a href="${E(U(x))}"><b>${E(x.n)}</b></a><br>${E(x.l)}<br>${E(PR(x.p))}`);map._lay.addLayer(m);pts.push(x.ll)});if(pts.length)map.fitBounds(pts,{maxZoom:13,padding:[30,30]});setTimeout(()=>map.invalidateSize(),50)};
-$('pnav').addEventListener('click',e=>{const a=e.target.closest('[data-p]');if(!a)return;page=+a.dataset.p;draw();location.hash=page>1?'page-'+page:'';scrollTo({top:$('flb').offsetTop-80});});
+$('pnav').addEventListener('click',e=>{const a=e.target.closest('[data-p]');if(!a)return;page=+a.dataset.p;draw();{const fh=(location.hash.match(/^#((type|area|dev|ho)=[^&]*)/)||[])[1];const nh=[fh,page>1?'page-'+page:''].filter(Boolean).join('&');history.replaceState(null,'',nh?'#'+nh:location.pathname)}scrollTo({top:$('flb').offsetTop-80});});
 const flb=$('flb');
 flb.querySelectorAll('.f').forEach(f=>f.addEventListener('click',e=>{if(e.target.closest('.fdd'))return;const o=!f.classList.contains('open');flb.querySelectorAll('.f').forEach(x=>x.classList.remove('open'));f.classList.toggle('open',o);}));
 document.addEventListener('click',e=>{if(!e.target.closest('.f'))flb.querySelectorAll('.f').forEach(x=>x.classList.remove('open'));});
@@ -71,11 +71,11 @@ $('q2').addEventListener('input',()=>{$('q').value=$('q2').value;run()});
 ['pf','pt'].forEach(k=>$(k).addEventListener('input',()=>run()));$('dvs').addEventListener('change',()=>run());
 $('so2').addEventListener('change',()=>{$('tg').classList.toggle('on',$('so2').checked);run()});
 addEventListener('keydown',e=>{if(e.key==='Escape')fdShut()});
-const applyHash=()=>{const h=decodeURIComponent(location.hash.slice(1));const m=h.match(/^(type|area|dev|ho)=(.+)$/);if(!m)return false;flb.querySelectorAll('input[type=checkbox]').forEach(i=>i.checked=false);$('q').value='';$('dvs').value='';$('pf').value='';$('pt').value='';const v=m[2];
+const applyHash=()=>{let h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(_){}h=h.replace(/&?page-\d+$/,'');const m=h.match(/^(type|area|dev|ho)=(.+)$/);if(!m)return false;flb.querySelectorAll('input[type=checkbox]').forEach(i=>i.checked=false);$('q').value='';$('dvs').value='';$('pf').value='';$('pt').value='';const v=m[2];
  if(m[1]==='type')flb.querySelectorAll('[data-k="Property type"] input').forEach(i=>i.checked=i.value===v);
  else if(m[1]==='ho')flb.querySelectorAll('[data-k="Handover"] input').forEach(i=>i.checked=v.endsWith('+')?+i.value>=parseInt(v):i.value===v);
  else if(m[1]==='dev'){const o=[...$('dvs').options].find(o=>o.value.toLowerCase()===v.toLowerCase()||o.value.toLowerCase().startsWith(v.toLowerCase()+' '));if(o)$('dvs').value=o.value;else $('q').value=v;}
  else $('q').value=v;return true};
 addEventListener('hashchange',()=>{if(applyHash()){run();scrollTo({top:0});}});
-loadList().then(a=>{ALL=a;const dc={};a.forEach(x=>{if(x.d)dc[x.d]=(dc[x.d]||0)+1});$('dvs').insertAdjacentHTML('beforeend',Object.keys(dc).sort((p,q)=>p.localeCompare(q)).map(d=>`<option value="${E(d)}">${E(d)} (${dc[d]})</option>`).join(''));applyHash();const m=location.hash.match(/page-(\d+)/);run();if(m){page=+m[1];draw();}}).catch(()=>{plg.innerHTML='<p class="empty">Projects could not load.</p>'});}
+loadList().then(a=>{ALL=a;const dc={};a.forEach(x=>{if(x.d)dc[x.d]=(dc[x.d]||0)+1});$('dvs').insertAdjacentHTML('beforeend',Object.keys(dc).sort((p,q)=>p.localeCompare(q)).map(d=>`<option value="${E(d)}">${E(d)} (${dc[d]})</option>`).join(''));applyHash();const m=location.hash.match(/page-(\d+)/);run();if(m){page=Math.min(+m[1],Math.max(1,Math.ceil(F.length/PER)));draw();}}).catch(()=>{plg.innerHTML='<p class="empty">Projects could not load.</p>'});}
 }

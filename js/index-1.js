@@ -32,7 +32,7 @@ document.querySelectorAll('form.lead,#form').forEach(f=>f.addEventListener('subm
 
 // feat pass: lead popup with context, WhatsApp handoff, lightbox, cookie banner, marquee, hero video
 {const WA='971562000720',g=id=>document.getElementById(id);
-const proj=()=>{const h=document.querySelector('.pjh h1,#pj h1,main h1');return /project\.html|residences/.test(location.pathname)&&h?h.textContent.trim():''};
+const proj=()=>{const h=document.querySelector('.pjh h1,#pj h1,main h1');return (document.documentElement.dataset.s||/project\.html|residences/.test(location.pathname))&&h?h.textContent.trim():''};
 const wal=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent(t);
 const hello=()=>{const p=proj();return p?`Hello, I am interested in ${p}. Please send me the details.`:'Hello, I would like advice on Dubai off-plan property.'};
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="https://wa.me/"]');if(a&&!a.id)a.href=wal(hello());},true);
@@ -59,22 +59,23 @@ document.addEventListener('click',e=>{
  const h=t.getAttribute('href')||'';const lead=t.hasAttribute('data-lead')||/(^|index\.html)#(consult|lead|lead-list)$/.test(h)||/sell/i.test(t.dataset.lead||'');
  if(!lead)return;if(t.closest('.flb'))return;e.preventDefault();const k=(t.dataset.lead||t.textContent).trim().toLowerCase();open(CTX[k]||DEF);});
 const ph=v=>v.replace(/[^\d]/g,'');
+const nph=(cc,v)=>{v=(v||'').trim();if(v.startsWith('+'))return '+'+ph(v);let d=ph(v).replace(/^00/,'');const c=ph(cc);if(d.startsWith(c)&&d.length>c.length+7)d=d.slice(c.length);return cc+' '+d.replace(/^0+/,'');};
 const send=(d,form,okBox)=>{const p=proj();const msg=['Hello Khaled, new request from the X Plus website.','Request: '+d.req,p?'Project: '+p:'','Name: '+d.name,'Phone: '+d.phone,d.email?'Email: '+d.email:'',d.ok?'Agrees to receive offers: yes':''].filter(Boolean).join('\n');const u=wal(msg);try{window.open(u,'_blank','noopener');}catch(_){}return u;};
 f.addEventListener('submit',e=>{e.preventDefault();const n=f.name.value.trim(),p=ph(f.phone.value),em=f.email.value.trim();f.name.classList.toggle('bad',!n);f.phone.classList.toggle('bad',p.length<6||p.length>14);f.email.classList.toggle('bad',!!em&&!/^\S+@\S+\.\S+$/.test(em));
  if(!n||p.length<6||p.length>14||(em&&!/^\S+@\S+\.\S+$/.test(em))){g('lmerr').textContent=!n?'Please enter your name.':(p.length<6||p.length>14)?'Please enter a valid phone number.':'Please check your email address.';return;}
- g('lmerr').textContent='';const u=send({req:curT,name:n,phone:f.cc.value+' '+p,email:em,ok:f.ok.checked});g('lmwa').href=u;g('lmn').textContent=', '+n;f.hidden=true;g('lmok').hidden=false;});
+ g('lmerr').textContent='';const u=send({req:curT,name:n,phone:nph(f.cc.value,f.phone.value),email:em,ok:f.ok.checked});g('lmwa').href=u;g('lmn').textContent=', '+n;f.hidden=true;g('lmok').hidden=false;});
 // in-page forms use the same WhatsApp handoff
-document.querySelectorAll('form.lead,#form').forEach(fm=>fm.addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();const q=s=>fm.querySelector(s);const n=(q('[autocomplete=name]')||{}).value||'';const tel=(q('input[type=tel]')||{}).value||'';const em=(q('input[type=email]')||{}).value||'';const ok=q('[role=status]');
+document.addEventListener('submit',e=>{const fm=e.target.closest&&e.target.closest('form.lead,#form');if(!fm)return;e.preventDefault();e.stopImmediatePropagation();e.stopPropagation();const q=s=>fm.querySelector(s);const n=(q('[autocomplete=name]')||{}).value||'';const tel=(q('input[type=tel]')||{}).value||'';const em=(q('input[type=email]')||{}).value||'';const ok=q('[role=status]');
  if(!n.trim()||ph(tel).length<6){ok.textContent='Please enter your name and a valid phone number.';ok.style.display='block';return;}
- const u=send({req:(fm.closest('section')&&fm.closest('section').querySelector('h2')||{}).textContent||'Consultation',name:n.trim(),phone:'+971 '+ph(tel),email:em.trim(),ok:(q('input[type=checkbox]')||{}).checked});
- ok.innerHTML='Thank you, '+n.trim().replace(/[<>&]/g,'')+'. Your request is ready: <a href="'+u+'" target="_blank" rel="noopener" style="text-decoration:underline">send it on WhatsApp</a> and Khaled will reply directly.';ok.style.display='block';},true));
+ const u=send({req:(fm.closest('section')&&fm.closest('section').querySelector('h2')||{}).textContent||'Consultation',name:n.trim(),phone:nph('+971',tel),email:em.trim(),ok:(q('input[type=checkbox]')||{}).checked});
+ ok.innerHTML='Thank you, '+n.trim().replace(/[<>&]/g,'')+'. Your request is ready: <a href="'+u+'" target="_blank" rel="noopener" style="text-decoration:underline">send it on WhatsApp</a> and Khaled will reply directly.';ok.style.display='block';},true);
 // gallery popup: photos + videos, thumbnails, fade (as on the reference)
 const lb=g('lbx'),st=g('lbxs'),th=g('lbxth'),tb=g('lbxtb');let ALLM=[],set=[],ix=0,mode='p';
 const full=u=>/metropolitan\.realestate\/wp-content\/uploads\//.test(u)?u.replace(/-\d+x\d+(\.\w+)(\?.*)?$/,'$1'):u;
-const lbShow=()=>{const it=set[ix];if(!it)return;g('lbxc').textContent=(ix+1)+' / '+set.length;
+let lbTok=0;const lbShow=()=>{const it=set[ix];if(!it)return;const tok=++lbTok;g('lbxc').textContent=(ix+1)+' / '+set.length;
  if(it.v){st.innerHTML=`<iframe class="yt" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(it.v)}?autoplay=1&rel=0&playsinline=1" title="Project video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;}
  else{let im=st.querySelector('img');if(!im){st.innerHTML='<img alt="" referrerpolicy="no-referrer">';im=st.querySelector('img');}
-  im.classList.add('fd');const n=new Image();n.referrerPolicy='no-referrer';const sw=src=>{im.src=src;im.alt=it.a||'';requestAnimationFrame(()=>im.classList.remove('fd'))};n.onload=()=>sw(n.src);n.onerror=()=>{if(n.src!==it.t){n.src=it.t}else sw(it.t)};n.src=it.f;}
+  im.classList.add('fd');const n=new Image();n.referrerPolicy='no-referrer';const sw=src=>{if(tok!==lbTok)return;im.src=src;im.alt=it.a||'';requestAnimationFrame(()=>im.classList.remove('fd'))};n.onload=()=>sw(n.src);n.onerror=()=>{if(n.src!==it.t){n.src=it.t}else sw(it.t)};n.src=it.f;}
  th.querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===ix));const tbn=th.children[ix];tbn&&tbn.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});};
 const lbMode=m=>{mode=m;set=ALLM.filter(x=>m==='v'?x.v:!x.v);tb.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
  th.innerHTML=set.map(x=>`<button type="button" aria-label="Show item"><img src="${x.t.replace(/"/g,'&quot;')}" alt="" loading="lazy" referrerpolicy="no-referrer">${x.v?'<i>&#9654;</i>':''}</button>`).join('');};
